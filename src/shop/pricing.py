@@ -9,8 +9,11 @@ def line_total(unit_cents: int, quantity: int) -> int:
 
 
 def subtotal(lines: list[tuple[int, int]]) -> int:
-    """The sum of every (unit_cents, quantity) line, each at its bulk price."""
-    return sum(bulk_price(unit, quantity) for unit, quantity in lines)
+    """The sum of every (unit_cents, quantity) line, each at its best price (bulk or case)."""
+    return sum(
+        min(bulk_price(unit, quantity), case_price(unit, quantity))
+        for unit, quantity in lines
+    )
 
 
 def with_tax(cents: int, rate_percent: int) -> int:
@@ -25,6 +28,14 @@ def bulk_price(unit_cents: int, quantity: int) -> int:
     if quantity < 10:
         return total
     return (total * 9 + 5) // 10
+
+
+def case_price(unit_cents: int, quantity: int) -> int:
+    """Line total, with 12% off for 12 or more items, rounded half up to the cent."""
+    total = line_total(unit_cents, quantity)
+    if quantity < 12:
+        return total
+    return (total * 88 + 50) // 100
 
 
 SHIPPING_CENTS = 499
