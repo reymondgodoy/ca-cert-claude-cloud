@@ -39,3 +39,22 @@ def order_total(lines: list[tuple[int, int]], tax_rate_percent: int) -> int:
     goods = subtotal(lines)
     shipping = 0 if goods >= FREE_SHIPPING_FROM_CENTS else SHIPPING_CENTS
     return with_tax(goods, tax_rate_percent) + shipping
+
+
+FREE_DELIVERY_UNDER_KM = 5
+MAX_DELIVERY_KM = 20
+DELIVERY_CENTS = 299
+
+
+def delivery_fee_cents(distance_km: float) -> int:
+    """Delivery fee: free under 5 km, $2.99 from 5 km up to and including 20 km.
+
+    Anything farther (or a negative distance) is refused with ValueError.
+    """
+    if distance_km < 0:
+        raise ValueError("distance must not be negative")
+    if distance_km > MAX_DELIVERY_KM:
+        raise ValueError("we do not deliver that far")
+    if distance_km < FREE_DELIVERY_UNDER_KM:
+        return 0
+    return DELIVERY_CENTS
