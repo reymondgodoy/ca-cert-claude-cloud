@@ -17,3 +17,14 @@ def with_tax(cents: int, rate_percent: int) -> int:
     """`cents` plus tax at `rate_percent`, rounded half up to the cent."""
     return cents + (cents * rate_percent + 50) // 100
 
+
+
+def bulk_price(unit_cents: int, quantity: int) -> int:
+    """The price of one order line, with 10% off lines of 10 or more items.
+
+    The discounted total is rounded half up to the cent.
+    """
+    total = line_total(unit_cents, quantity)
+    if quantity < 10:
+        return total
+    return (total * 90 + 50) // 100
