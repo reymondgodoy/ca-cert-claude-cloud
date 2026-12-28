@@ -1,6 +1,13 @@
 import unittest
 
-from shop.pricing import bulk_price, line_total, order_total, subtotal, with_tax
+from shop.pricing import (
+    bulk_price,
+    line_total,
+    order_total,
+    order_total_with_coupon,
+    subtotal,
+    with_tax,
+)
 
 
 class PricingTests(unittest.TestCase):
@@ -51,6 +58,33 @@ class PricingTests(unittest.TestCase):
 
     def test_order_total_of_empty_order_is_shipping_only(self):
         self.assertEqual(order_total([], 0), 499)
+
+    def test_coupon_takes_percentage_off_goods(self):
+        # 10000 - 15% = 8500, + 10% tax = 9350, free shipping
+        self.assertEqual(order_total_with_coupon([(10000, 1)], 10, 15), 9350)
+
+    def test_coupon_of_zero_equals_order_total(self):
+        for lines in ([(1000, 4)], [(5000, 1)], [(556, 10)], []):
+            self.assertEqual(
+                order_total_with_coupon(lines, 10, 0), order_total(lines, 10)
+            )
+
+    def test_coupon_rounds_half_up(self):
+        # 105 * 50% = 52.5 -> 53, plus shipping
+        self.assertEqual(order_total_with_coupon([(105, 1)], 0, 50), 53 + 499)
+
+    def test_coupon_can_drop_order_below_free_shipping(self):
+        # 5100 is over the line, but 5100 - 10% = 4590 pays shipping
+        self.assertEqual(order_total([(5100, 1)], 0), 5100)
+        self.assertEqual(order_total_with_coupon([(5100, 1)], 0, 10), 4590 + 499)
+
+    def test_full_coupon_leaves_only_shipping(self):
+        self.assertEqual(order_total_with_coupon([(1000, 1)], 10, 100), 499)
+
+    def test_coupon_outside_0_to_100_is_refused(self):
+        for bad in (-1, 101):
+            with self.assertRaises(ValueError):
+                order_total_with_coupon([(1000, 1)], 0, bad)
 
 
 if __name__ == "__main__":
