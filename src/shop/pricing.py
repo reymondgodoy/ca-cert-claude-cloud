@@ -32,10 +32,10 @@ FREE_SHIPPING_FROM_CENTS = 5000
 
 
 def order_total(lines: list[tuple[int, int]], tax_rate_percent: int) -> int:
-    """What the customer pays: subtotal plus shipping, plus tax on both.
+    """What the customer pays: taxed subtotal plus shipping (shipping is not taxed).
 
     Shipping is a flat $4.99 on orders under $50 and free from $50.
     """
     goods = subtotal(lines)
     shipping = 0 if goods >= FREE_SHIPPING_FROM_CENTS else SHIPPING_CENTS
-    return with_tax(goods + shipping, tax_rate_percent)
+    return with_tax(goods, tax_rate_percent) + shipping

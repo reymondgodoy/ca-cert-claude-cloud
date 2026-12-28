@@ -37,8 +37,8 @@ class PricingTests(unittest.TestCase):
         self.assertEqual(subtotal([(100, 10), (250, 2)]), 900 + 500)
 
     def test_order_total_adds_shipping_under_fifty_dollars(self):
-        # 4000 + 499 shipping = 4499, plus 10% tax (449.9 -> 450)
-        self.assertEqual(order_total([(1000, 4)], 10), 4949)
+        # 4000 + 10% tax = 4400, plus 499 shipping (untaxed)
+        self.assertEqual(order_total([(1000, 4)], 10), 4899)
         self.assertEqual(order_total([(4999, 1)], 0), 4999 + 499)
 
     def test_order_total_ships_free_from_fifty_dollars(self):
