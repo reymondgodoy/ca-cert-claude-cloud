@@ -33,6 +33,9 @@ class PricingTests(unittest.TestCase):
         self.assertEqual(bulk_price(1, 15), 14)  # 13.5 -> 14
         self.assertEqual(bulk_price(3, 11), 30)  # 29.7 -> 30
 
+    def test_subtotal_uses_bulk_price(self):
+        self.assertEqual(subtotal([(100, 10), (250, 2)]), 900 + 500)
+
 
 if __name__ == "__main__":
     unittest.main()
