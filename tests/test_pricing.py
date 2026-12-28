@@ -1,6 +1,6 @@
 import unittest
 
-from shop.pricing import bulk_price, line_total, subtotal, with_tax
+from shop.pricing import bulk_price, line_total, order_total, subtotal, with_tax
 
 
 class PricingTests(unittest.TestCase):
@@ -35,6 +35,22 @@ class PricingTests(unittest.TestCase):
 
     def test_subtotal_uses_bulk_price(self):
         self.assertEqual(subtotal([(100, 10), (250, 2)]), 900 + 500)
+
+    def test_order_total_adds_shipping_under_fifty_dollars(self):
+        # 4000 + 499 shipping = 4499, plus 10% tax (449.9 -> 450)
+        self.assertEqual(order_total([(1000, 4)], 10), 4949)
+        self.assertEqual(order_total([(4999, 1)], 0), 4999 + 499)
+
+    def test_order_total_ships_free_from_fifty_dollars(self):
+        self.assertEqual(order_total([(5000, 1)], 0), 5000)
+        self.assertEqual(order_total([(2500, 2)], 10), 5500)
+
+    def test_order_total_discount_counts_toward_free_shipping(self):
+        # 10 x 556 = 5560 -> 5004 after bulk discount, still free shipping
+        self.assertEqual(order_total([(556, 10)], 0), 5004)
+
+    def test_order_total_of_empty_order_is_shipping_only(self):
+        self.assertEqual(order_total([], 0), 499)
 
 
 if __name__ == "__main__":
