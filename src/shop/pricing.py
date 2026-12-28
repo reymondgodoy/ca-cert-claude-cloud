@@ -8,6 +8,17 @@ def line_total(unit_cents: int, quantity: int) -> int:
     return unit_cents * quantity
 
 
+BULK_MIN_QUANTITY = 10
+
+
+def bulk_price(unit_cents: int, quantity: int) -> int:
+    """Line total, with 10% off for 10 or more items (rounded half up to the cent)."""
+    total = line_total(unit_cents, quantity)
+    if quantity < BULK_MIN_QUANTITY:
+        return total
+    return (total * 90 + 50) // 100
+
+
 def subtotal(lines: list[tuple[int, int]]) -> int:
     """The sum of every (unit_cents, quantity) line."""
     return sum(line_total(unit, quantity) for unit, quantity in lines)
