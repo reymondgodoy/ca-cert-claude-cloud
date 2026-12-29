@@ -51,6 +51,10 @@ class PricingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             case_price(100, -1)
 
+    def test_subtotal_uses_case_price_when_cheaper(self):
+        self.assertEqual(subtotal([(100, 12), (250, 2)]), 1056 + 500)
+        self.assertEqual(subtotal([(100, 11)]), 990)
+
     def test_subtotal_uses_bulk_price(self):
         self.assertEqual(subtotal([(100, 10), (250, 2)]), 900 + 500)
 
