@@ -1,6 +1,6 @@
 import unittest
 
-from shop.pricing import bulk_price, line_total, order_total, subtotal, with_tax
+from shop.pricing import bulk_price, delivery_fee_cents, line_total, order_total, subtotal, with_tax
 
 
 class PricingTests(unittest.TestCase):
@@ -51,6 +51,27 @@ class PricingTests(unittest.TestCase):
 
     def test_order_total_of_empty_order_is_shipping_only(self):
         self.assertEqual(order_total([], 0), 499)
+
+    def test_delivery_is_free_under_five_km(self):
+        self.assertEqual(delivery_fee_cents(0), 0)
+        self.assertEqual(delivery_fee_cents(4.99), 0)
+
+    def test_delivery_costs_299_from_exactly_five_km(self):
+        self.assertEqual(delivery_fee_cents(5), 299)
+        self.assertEqual(delivery_fee_cents(12.5), 299)
+
+    def test_delivery_costs_299_at_exactly_twenty_km(self):
+        self.assertEqual(delivery_fee_cents(20), 299)
+
+    def test_delivery_beyond_twenty_km_is_refused(self):
+        with self.assertRaises(ValueError):
+            delivery_fee_cents(20.01)
+        with self.assertRaises(ValueError):
+            delivery_fee_cents(100)
+
+    def test_negative_distance_is_refused(self):
+        with self.assertRaises(ValueError):
+            delivery_fee_cents(-1)
 
 
 if __name__ == "__main__":
