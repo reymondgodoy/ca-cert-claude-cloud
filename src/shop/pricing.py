@@ -58,3 +58,14 @@ def delivery_fee_cents(distance_km: float) -> int:
     if distance_km < FREE_DELIVERY_UNDER_KM:
         return 0
     return DELIVERY_CENTS
+
+
+PACKING_CENTS_PER_ITEM = 7
+PACKING_CAP_CENTS = 100
+
+
+def packing_cost(quantity: int) -> int:
+    """Packaging charge: 7 cents per item, capped at 100 cents; nothing for an empty order."""
+    if quantity < 0:
+        raise ValueError("quantity must not be negative")
+    return min(quantity * PACKING_CENTS_PER_ITEM, PACKING_CAP_CENTS)

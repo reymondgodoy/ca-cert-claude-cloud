@@ -1,6 +1,14 @@
 import unittest
 
-from shop.pricing import bulk_price, delivery_fee_cents, line_total, order_total, subtotal, with_tax
+from shop.pricing import (
+    bulk_price,
+    delivery_fee_cents,
+    line_total,
+    order_total,
+    packing_cost,
+    subtotal,
+    with_tax,
+)
 
 
 class PricingTests(unittest.TestCase):
@@ -72,6 +80,21 @@ class PricingTests(unittest.TestCase):
     def test_negative_distance_is_refused(self):
         with self.assertRaises(ValueError):
             delivery_fee_cents(-1)
+
+    def test_packing_cost_is_seven_cents_per_item_below_the_cap(self):
+        self.assertEqual(packing_cost(1), 7)
+        self.assertEqual(packing_cost(14), 98)
+
+    def test_packing_cost_is_capped_at_100_cents(self):
+        self.assertEqual(packing_cost(15), 100)
+        self.assertEqual(packing_cost(1000), 100)
+
+    def test_packing_cost_of_empty_order_is_free(self):
+        self.assertEqual(packing_cost(0), 0)
+
+    def test_packing_cost_negative_quantity_is_refused(self):
+        with self.assertRaises(ValueError):
+            packing_cost(-1)
 
 
 if __name__ == "__main__":
