@@ -1,6 +1,13 @@
 import unittest
 
-from shop.pricing import bulk_price, line_total, order_total, subtotal, with_tax
+from shop.pricing import (
+    bulk_price,
+    line_total,
+    order_total,
+    order_total_with_coupon,
+    subtotal,
+    with_tax,
+)
 
 
 class PricingTests(unittest.TestCase):
@@ -51,6 +58,44 @@ class PricingTests(unittest.TestCase):
 
     def test_order_total_of_empty_order_is_shipping_only(self):
         self.assertEqual(order_total([], 0), 499)
+
+    def test_coupon_takes_percent_off_goods(self):
+        # 10000 - 15% = 8500, free shipping, no tax
+        self.assertEqual(order_total_with_coupon([(5000, 2)], 0, 15), 8500)
+        # 8500 + 10% tax = 9350
+        self.assertEqual(order_total_with_coupon([(5000, 2)], 10, 15), 9350)
+
+    def test_zero_coupon_equals_order_total(self):
+        for lines in ([], [(1000, 4)], [(5000, 1)], [(556, 10)]):
+            self.assertEqual(
+                order_total_with_coupon(lines, 10, 0), order_total(lines, 10)
+            )
+
+    def test_full_coupon_leaves_only_shipping(self):
+        self.assertEqual(order_total_with_coupon([(5000, 2)], 10, 100), 499)
+
+    def test_coupon_can_bring_order_under_free_shipping(self):
+        # 5100 is free shipping without a coupon; 10% off -> 4590, so shipping applies
+        self.assertEqual(order_total([(5100, 1)], 0), 5100)
+        self.assertEqual(order_total_with_coupon([(5100, 1)], 0, 10), 4590 + 499)
+
+    def test_coupon_that_keeps_order_at_free_shipping(self):
+        # 5556 -> 5000 after 10% off is exactly the free-shipping line
+        self.assertEqual(order_total_with_coupon([(5556, 1)], 0, 10), 5000)
+
+    def test_coupon_rounds_half_up(self):
+        # 1005 * 85% = 854.25 -> 854; 10 * 85% = 8.5 -> 9
+        self.assertEqual(order_total_with_coupon([(1005, 1)], 0, 15), 854 + 499)
+        self.assertEqual(order_total_with_coupon([(10, 1)], 0, 15), 9 + 499)
+
+    def test_coupon_applies_after_bulk_discount(self):
+        # 10 x 556 -> 5004 after bulk; 50% off -> 2502
+        self.assertEqual(order_total_with_coupon([(556, 10)], 0, 50), 2502 + 499)
+
+    def test_coupon_outside_range_is_refused(self):
+        for bad in (-1, 101):
+            with self.assertRaises(ValueError):
+                order_total_with_coupon([(1000, 1)], 0, bad)
 
 
 if __name__ == "__main__":

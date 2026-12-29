@@ -39,3 +39,19 @@ def order_total(lines: list[tuple[int, int]], tax_rate_percent: int) -> int:
     goods = subtotal(lines)
     shipping = 0 if goods >= FREE_SHIPPING_FROM_CENTS else SHIPPING_CENTS
     return with_tax(goods, tax_rate_percent) + shipping
+
+
+def order_total_with_coupon(
+    lines: list[tuple[int, int]], tax_rate_percent: int, coupon_percent: int
+) -> int:
+    """Like `order_total`, with `coupon_percent` off the goods (15 means 15% off).
+
+    The coupon comes off the goods before tax and before the free-shipping check,
+    so a coupon can bring an order back under the free-shipping line. The
+    discounted goods are rounded half up to the cent.
+    """
+    if coupon_percent < 0 or coupon_percent > 100:
+        raise ValueError("coupon_percent must be between 0 and 100")
+    goods = (subtotal(lines) * (100 - coupon_percent) + 50) // 100
+    shipping = 0 if goods >= FREE_SHIPPING_FROM_CENTS else SHIPPING_CENTS
+    return with_tax(goods, tax_rate_percent) + shipping
