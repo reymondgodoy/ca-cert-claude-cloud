@@ -1,6 +1,6 @@
 import unittest
 
-from shop.pricing import bulk_price, line_total, order_total, subtotal, with_tax
+from shop.pricing import bottle_deposit_cents, bulk_price, line_total, order_total, subtotal, with_tax
 
 
 class PricingTests(unittest.TestCase):
@@ -10,6 +10,17 @@ class PricingTests(unittest.TestCase):
     def test_negative_quantity_is_refused(self):
         with self.assertRaises(ValueError):
             line_total(100, -1)
+
+    def test_bottle_deposit_is_ten_cents_per_bottle(self):
+        self.assertEqual(bottle_deposit_cents(1), 10)
+        self.assertEqual(bottle_deposit_cents(12), 120)
+
+    def test_bottle_deposit_is_zero_for_no_bottles(self):
+        self.assertEqual(bottle_deposit_cents(0), 0)
+
+    def test_negative_bottle_count_is_refused(self):
+        with self.assertRaises(ValueError):
+            bottle_deposit_cents(-1)
 
     def test_subtotal(self):
         self.assertEqual(subtotal([(250, 2), (125, 4)]), 1000)

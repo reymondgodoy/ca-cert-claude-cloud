@@ -8,6 +8,16 @@ def line_total(unit_cents: int, quantity: int) -> int:
     return unit_cents * quantity
 
 
+DEPOSIT_CENTS_PER_BOTTLE = 10
+
+
+def bottle_deposit_cents(bottles: int) -> int:
+    """The state bottle deposit: 10 cents per bottle."""
+    if bottles < 0:
+        raise ValueError("bottles must not be negative")
+    return DEPOSIT_CENTS_PER_BOTTLE * bottles
+
+
 def subtotal(lines: list[tuple[int, int]]) -> int:
     """The sum of every (unit_cents, quantity) line, each at its bulk price."""
     return sum(bulk_price(unit, quantity) for unit, quantity in lines)
