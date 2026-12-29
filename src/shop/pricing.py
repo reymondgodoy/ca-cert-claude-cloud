@@ -27,6 +27,14 @@ def bulk_price(unit_cents: int, quantity: int) -> int:
     return (total * 9 + 5) // 10
 
 
+def case_price(unit_cents: int, quantity: int) -> int:
+    """Line total, with 12% off for 12 or more items, rounded half up to the cent."""
+    total = line_total(unit_cents, quantity)
+    if quantity < 12:
+        return total
+    return (total * 88 + 50) // 100
+
+
 SHIPPING_CENTS = 499
 FREE_SHIPPING_FROM_CENTS = 5000
 

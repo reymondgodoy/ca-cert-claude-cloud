@@ -1,6 +1,6 @@
 import unittest
 
-from shop.pricing import bulk_price, line_total, order_total, subtotal, with_tax
+from shop.pricing import bulk_price, case_price, line_total, order_total, subtotal, with_tax
 
 
 class PricingTests(unittest.TestCase):
@@ -32,6 +32,24 @@ class PricingTests(unittest.TestCase):
         self.assertEqual(bulk_price(105, 10), 945)
         self.assertEqual(bulk_price(1, 15), 14)  # 13.5 -> 14
         self.assertEqual(bulk_price(3, 11), 30)  # 29.7 -> 30
+
+    def test_case_price_discounts_twelve_or_more(self):
+        self.assertEqual(case_price(100, 12), 1056)
+        self.assertEqual(case_price(250, 24), 5280)
+
+    def test_case_price_below_twelve_is_line_total(self):
+        self.assertEqual(case_price(100, 11), 1100)
+        self.assertEqual(case_price(100, 0), 0)
+
+    def test_case_price_rounds_to_nearest_cent(self):
+        self.assertEqual(case_price(1, 12), 11)  # 10.56 -> 11
+        self.assertEqual(case_price(1, 13), 11)  # 11.44 -> 11
+        self.assertEqual(case_price(3, 17), 45)  # 44.88 -> 45
+        self.assertEqual(case_price(25, 12), 264)  # exact
+
+    def test_case_price_negative_quantity_is_refused(self):
+        with self.assertRaises(ValueError):
+            case_price(100, -1)
 
     def test_subtotal_uses_bulk_price(self):
         self.assertEqual(subtotal([(100, 10), (250, 2)]), 900 + 500)
