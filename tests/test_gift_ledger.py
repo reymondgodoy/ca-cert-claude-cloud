@@ -27,6 +27,19 @@ class GiftLedgerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             g.apply("t2", 6, "spend", 1)
 
+    def test_partial_refunds_restore_in_reverse_consumption_order(self):
+        g = example_ledger()
+        g.apply("s", 2, "spend", 90)  # consumes 40 (exp 5) then 50 (exp 10)
+        self.assertEqual(g.apply("r1", 3, "refund", 30, sale="s"), 60)
+        # The 30 went back to the later-expiring credit; once the earlier
+        # credit expires at 5 only that credit remains (plus the new issue).
+        self.assertEqual(g.apply("n", 5, "issue", 1, expires=20), 61)
+        # Next 20 still belongs to the exp-10 credit; the 40 after it expired.
+        self.assertEqual(g.apply("r2", 5, "refund", 20, sale="s"), 81)
+        self.assertEqual(g.apply("r3", 5, "refund", 40, sale="s"), 81)
+        with self.assertRaises(ValueError):
+            g.apply("r4", 5, "refund", 1, sale="s")
+
     def test_expired_portion_counts_toward_refund_limit(self):
         g = example_ledger()
         g.apply("s", 2, "spend", 90)
