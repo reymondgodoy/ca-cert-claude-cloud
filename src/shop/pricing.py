@@ -58,3 +58,11 @@ def delivery_fee_cents(distance_km: float) -> int:
     if distance_km < FREE_DELIVERY_UNDER_KM:
         return 0
     return DELIVERY_CENTS
+
+
+BOX_FEE_CENTS = 57
+
+
+def box_fee() -> int:
+    """The flat packaging fee in cents, independent of the order total."""
+    return BOX_FEE_CENTS
