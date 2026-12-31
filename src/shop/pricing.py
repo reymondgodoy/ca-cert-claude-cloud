@@ -58,3 +58,11 @@ def delivery_fee_cents(distance_km: float) -> int:
     if distance_km < FREE_DELIVERY_UNDER_KM:
         return 0
     return DELIVERY_CENTS
+
+
+LOCKER_FEE_CENTS = 163
+
+
+def locker_fee() -> int:
+    """Flat fee for a store locker pickup, in cents, regardless of order size."""
+    return LOCKER_FEE_CENTS
