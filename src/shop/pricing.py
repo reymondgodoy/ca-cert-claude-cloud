@@ -9,8 +9,15 @@ def line_total(unit_cents: int, quantity: int) -> int:
 
 
 def subtotal(lines: list[tuple[int, int]]) -> int:
-    """The sum of every (unit_cents, quantity) line, each at its bulk price."""
-    return sum(bulk_price(unit, quantity) for unit, quantity in lines)
+    """The sum of every (unit_cents, quantity) line, each at its tiered price.
+
+    Tiers, chosen once per line and never stacked:
+    - under 10 units: the plain line total;
+    - 10 to 99 units: the bulk price (10% off);
+    - 100 or more units: the pallet price (18% off).
+    Free shipping is decided on this subtotal, i.e. after all line discounts.
+    """
+    return sum(pallet_price(unit, quantity) for unit, quantity in lines)
 
 
 def with_tax(cents: int, rate_percent: int) -> int:
@@ -25,6 +32,20 @@ def bulk_price(unit_cents: int, quantity: int) -> int:
     if quantity < 10:
         return total
     return (total * 9 + 5) // 10
+
+
+PALLET_MIN_QUANTITY = 100
+
+
+def pallet_price(unit_cents: int, quantity: int) -> int:
+    """Line total with 18% off for 100 or more items, rounded half up to the cent.
+
+    Smaller lines keep their bulk price. The discount does not stack with bulk.
+    """
+    total = line_total(unit_cents, quantity)
+    if quantity < PALLET_MIN_QUANTITY:
+        return bulk_price(unit_cents, quantity)
+    return (total * 82 + 50) // 100
 
 
 SHIPPING_CENTS = 499
